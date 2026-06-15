@@ -21,6 +21,6 @@ describe('parseChatResponse', () => {
   });
 
   it('响应结构异常时抛错', () => {
-    expect(() => parseChatResponse({ foo: 'bar' })).toThrow();
+    expect(() => parseChatResponse({ foo: 'bar' })).toThrow('LLM 响应结构异常');
   });
 });
