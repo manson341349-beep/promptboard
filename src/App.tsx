@@ -1,51 +1,60 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import { invoke } from "@tauri-apps/api/core";
-import "./App.css";
+import { useState } from 'react';
+import { useSettings } from './store/settings';
+import { chatCompletion } from './lib/llm/openai-adapter';
+import { build2x2Messages } from './lib/knowledge/character-card-2x2';
+import './App.css';
 
-function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
+export default function App() {
+  const s = useSettings();
+  const [name, setName] = useState('');
+  const [anchors, setAnchors] = useState('');
+  const [out, setOut] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
 
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
+  async function generate() {
+    setBusy(true); setErr(''); setOut('');
+    try {
+      const messages = build2x2Messages({ name, identityAnchors: anchors });
+      const text = await chatCompletion({
+        baseUrl: s.baseUrl, apiKey: s.apiKey, model: s.model, messages,
+      });
+      setOut(text);
+    } catch (e) {
+      setErr(String(e));
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
-    <main className="container">
-      <h1>Welcome to Tauri + React</h1>
+    <div className="mx-auto max-w-3xl p-6 space-y-6 text-sm">
+      <h1 className="text-lg font-semibold">PromptBoard · Walking Skeleton</h1>
 
-      <div className="row">
-        <a href="https://vite.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
+      <section className="space-y-2 rounded border p-4">
+        <div className="font-medium">Provider 设置</div>
+        <input className="w-full border p-2" placeholder="baseUrl"
+          value={s.baseUrl} onChange={(e) => s.set({ baseUrl: e.target.value })} />
+        <input className="w-full border p-2" placeholder="API key" type="password"
+          value={s.apiKey} onChange={(e) => s.set({ apiKey: e.target.value })} />
+        <input className="w-full border p-2" placeholder="model（如 gpt-4o / deepseek-chat）"
+          value={s.model} onChange={(e) => s.set({ model: e.target.value })} />
+      </section>
 
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
-        }}
-      >
-        <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
-        />
-        <button type="submit">Greet</button>
-      </form>
-      <p>{greetMsg}</p>
-    </main>
+      <section className="space-y-2 rounded border p-4">
+        <div className="font-medium">角色(出 2×2 角色卡提示词)</div>
+        <input className="w-full border p-2" placeholder="角色名"
+          value={name} onChange={(e) => setName(e.target.value)} />
+        <textarea className="w-full border p-2" placeholder="身份锚点(发色/发型/眼型/气质…)"
+          value={anchors} onChange={(e) => setAnchors(e.target.value)} />
+        <button className="rounded bg-black px-4 py-2 text-white disabled:opacity-40"
+          disabled={busy || !s.apiKey || !s.model || !name} onClick={generate}>
+          {busy ? '生成中…' : '生成提示词'}
+        </button>
+      </section>
+
+      {err && <pre className="whitespace-pre-wrap rounded border border-red-400 bg-red-50 p-4 text-red-700">{err}</pre>}
+      {out && <pre className="whitespace-pre-wrap rounded border bg-gray-50 p-4">{out}</pre>}
+    </div>
   );
 }
-
-export default App;
