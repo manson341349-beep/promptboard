@@ -48,7 +48,7 @@ export default function App() {
         <textarea className="w-full border p-2" placeholder="身份锚点(发色/发型/眼型/气质…)"
           value={anchors} onChange={(e) => setAnchors(e.target.value)} />
         <button className="rounded bg-black px-4 py-2 text-white disabled:opacity-40"
-          disabled={busy || !s.apiKey || !s.model || !name} onClick={generate}>
+          disabled={busy || !s.baseUrl || !s.apiKey || !s.model || !name} onClick={generate}>
           {busy ? '生成中…' : '生成提示词'}
         </button>
       </section>
