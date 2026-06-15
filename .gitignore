@@ -43,3 +43,10 @@ coverage/
 # Misc
 *.tmp
 .cache/
+
+# Tauri / Rust
+src-tauri/target/
+src-tauri/gen/
+
+# Vite
+dist-ssr/
