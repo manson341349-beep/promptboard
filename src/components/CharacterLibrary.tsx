@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useCurrentProject } from '../store/current-project';
 import { useSettings } from '../store/settings';
+import CharacterEditor from './CharacterEditor';
 
 export default function CharacterLibrary() {
   const { project, addCharacter, deleteCharacter } = useCurrentProject();
@@ -88,10 +89,10 @@ export default function CharacterLibrary() {
           )}
         </div>
 
-        {/* 右侧：选中区（占位，C5 换成真编辑器） */}
+        {/* 右侧：CharacterEditor */}
         <div>
           {sel ? (
-            <div className="text-sm">已选:{sel.name}（编辑器见下个任务）</div>
+            <CharacterEditor key={sel.id} charId={sel.id} />
           ) : (
             <div className="text-gray-500">选一个角色，或新建一个。</div>
           )}
