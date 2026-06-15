@@ -1,10 +1,18 @@
+import { useEffect } from 'react';
 import { useProjects } from './store/projects';
+import { useCurrentProject } from './store/current-project';
 import ProjectList from './components/ProjectList';
-import GeneratorView from './components/GeneratorView';
+import CharacterLibrary from './components/CharacterLibrary';
 
 export default function App() {
   const { currentId, list, back } = useProjects();
+  const { load, clear } = useCurrentProject();
   const current = list.find((p) => p.id === currentId);
+
+  useEffect(() => {
+    if (currentId) void load(currentId);
+    else clear();
+  }, [currentId, load, clear]);
 
   return (
     <div className="mx-auto max-w-3xl p-6 space-y-6 text-sm">
@@ -20,7 +28,7 @@ export default function App() {
         )}
       </header>
 
-      {currentId ? <GeneratorView /> : <ProjectList />}
+      {currentId ? <CharacterLibrary /> : <ProjectList />}
     </div>
   );
 }
